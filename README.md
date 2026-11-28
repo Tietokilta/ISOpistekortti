@@ -9,7 +9,7 @@ or `/frontend`), `package.nix` reads dependency hashes directly from `package-lo
 `importNpmLock`, so no manual hash update is needed.
 
 To run the full-stack smoke tests locally with Nix (builds the package, boots ephemeral
-PostgreSQL, runs migrations, and exercises the API and static serving):
+PostgreSQL, runs migrations, and exercises the API, static serving, and headless browser UI):
 
 ```bash
 nix flake check
