@@ -1,12 +1,16 @@
 {
   buildNpmPackage,
+  importNpmLock,
   node-pre-gyp,
 }:
 let
   frontend = buildNpmPackage {
     name = "isopistekortti-frontend";
     src = ./frontend;
-    npmDepsHash = "sha256-7kcYh3dtH1TFaQFxN1njoASjsCt/eTq0aA1d3Xe2s20=";
+    npmDeps = importNpmLock {
+      npmRoot = ./frontend;
+    };
+    npmConfigHook = importNpmLock.npmConfigHook;
 
     installPhase = ''
       runHook preInstall
@@ -20,7 +24,11 @@ in
 buildNpmPackage {
   name = "isopistekortti";
   src = ./backend;
-  npmDepsHash = "sha256-0J9g1Dl3N+0iBi8i6DioWC1bh40vqrZpk1DlDbwFvFE=";
+  npmDeps = importNpmLock {
+    npmRoot = ./backend;
+  };
+  npmConfigHook = importNpmLock.npmConfigHook;
+  dontNpmBuild = true;
 
   nativeBuildInputs = [
     node-pre-gyp

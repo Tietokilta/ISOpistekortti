@@ -18,3 +18,9 @@ jobs:
 
       - name: Build isopistekortti Docker image
         run: nix build .#docker --print-build-logs
+
+      - name: Load image into Docker
+        run: docker load < result
+
+      - name: Run full-stack smoke tests against Docker image
+        run: nix develop -c ./tests/smoke/run-docker-smoke.sh
