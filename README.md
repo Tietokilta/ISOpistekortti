@@ -4,11 +4,16 @@
 The repo's `main` branch is protected and contributions should be made to
 other branches, preferably to feature branches, and PR'ed to `staging`.
 
-If a change adds new npm packages (ie. `package-lock.json` is changed in `/backend` 
-or `/frontend`), this will invalidate the `npmDepsHash` used to build the Nix derivations.
-In this case, update the hash for the respective derivation in `package.nix`.
-If you don't have Nix installed, there will be a check running in each PR which should
-show errors if the hash is wrong (including what the hash should be).
+If a change adds or updates npm packages (i.e. `package-lock.json` is changed in `/backend`
+or `/frontend`), `package.nix` reads dependency hashes directly from `package-lock.json` via
+`importNpmLock`, so no manual hash update is needed.
+
+To run the full-stack smoke tests locally with Nix (builds the package, boots ephemeral
+PostgreSQL, runs migrations, and exercises the API and static serving):
+
+```bash
+nix flake check
+```
 
 
 ## How to get the backend running for development
