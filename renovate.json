@@ -4,9 +4,22 @@
     "config:recommended",
     "helpers:pinGitHubActionDigests"
   ],
+  "timezone": "Europe/Helsinki",
+  "schedule": [
+    "before 6am on monday"
+  ],
+  "semanticCommits": "enabled",
+  "labels": [
+    "dependencies"
+  ],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "prHourlyLimit": 0,
+  "minimumReleaseAge": "3 days",
   "automergeType": "pr",
   "automergeStrategy": "rebase",
-  "minimumReleaseAge": "3 days",
+  "platformAutomerge": false,
   "nix": {
     "enabled": true,
     "lockFileMaintenance": {
@@ -17,10 +30,24 @@
       ]
     }
   },
+  "vulnerabilityAlerts": {
+    "minimumReleaseAge": null,
+    "schedule": [
+      "at any time"
+    ]
+  },
   "packageRules": [
     {
+      "description": "Minor updates auto-merge from 1.0+ once CI and smoke tests pass",
       "matchUpdateTypes": [
-        "minor",
+        "minor"
+      ],
+      "matchCurrentVersion": "!/^[~^]?v?0\\./",
+      "automerge": true
+    },
+    {
+      "description": "Patch, pin, and digest updates auto-merge once CI and smoke tests pass",
+      "matchUpdateTypes": [
         "patch",
         "pin",
         "pinDigest",
@@ -29,12 +56,69 @@
       "automerge": true
     },
     {
+      "description": "Lock file maintenance has no release dates, so clear minimumReleaseAge to avoid waiting forever",
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Flake inputs move only through the weekly lock file maintenance",
       "matchManagers": [
         "nix"
       ],
-      "schedule": [
-        "before 6am on monday"
-      ]
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Group non-major GitHub Actions updates into one weekly PR",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "React"
+    },
+    {
+      "matchPackageNames": [
+        "tailwindcss",
+        "@tailwindcss/**"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "Tailwind CSS"
+    },
+    {
+      "matchPackageNames": [
+        "eslint",
+        "@eslint/**",
+        "eslint-plugin-react-hooks",
+        "eslint-plugin-react-refresh"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "groupName": "ESLint"
     }
   ]
 }
