@@ -258,7 +258,7 @@ describe("ISOpistekortti browser UI smoke tests", () => {
     try {
       await browser.send("Page.navigate", { url: `${BASE_URL}/` });
       await browser.waitFor(
-        `document.body.innerText.includes("Login or create a user")`,
+        `Boolean(document.body?.innerText.includes("Login or create a user"))`,
         "landing login/signup screen"
       );
 
@@ -276,7 +276,7 @@ describe("ISOpistekortti browser UI smoke tests", () => {
 
       // UserFront renders with tasks and progress bar
       await browser.waitFor(
-        `document.body.innerText.includes("Tasks Completed") && document.body.innerText.includes(${JSON.stringify(taskTitle)})`,
+        `Boolean(document.body?.innerText.includes("Tasks Completed") && document.body?.innerText.includes(${JSON.stringify(taskTitle)}))`,
         "user dashboard with created task"
       );
 
@@ -295,7 +295,7 @@ describe("ISOpistekortti browser UI smoke tests", () => {
       // Reload page and confirm auth session & task completion persist
       await browser.send("Page.reload", { ignoreCache: true });
       await browser.waitFor(
-        `document.body.innerText.includes(${JSON.stringify(taskTitle)})`,
+        `Boolean(document.body?.innerText.includes(${JSON.stringify(taskTitle)}))`,
         "dashboard after reload"
       );
       await browser.clickButton(taskTitle, { exact: false });
@@ -307,7 +307,7 @@ describe("ISOpistekortti browser UI smoke tests", () => {
       // Logout returns to login landing screen
       await browser.clickButton("Logout");
       await browser.waitFor(
-        `document.body.innerText.includes("Login or create a user")`,
+        `Boolean(document.body?.innerText.includes("Login or create a user"))`,
         "login screen after logout"
       );
 
@@ -322,7 +322,7 @@ describe("ISOpistekortti browser UI smoke tests", () => {
       await browser.clickButton("Ok");
 
       await browser.waitFor(
-        `document.body.innerText.includes("Admin Panel") && document.body.innerText.includes("Accept requested credits")`,
+        `Boolean(document.body?.innerText.includes("Admin Panel") && document.body?.innerText.includes("Accept requested credits"))`,
         "Admin Panel UI"
       );
 
