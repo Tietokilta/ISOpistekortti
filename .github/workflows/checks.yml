@@ -1,0 +1,33 @@
+name: Checks
+# Runs the flake checks (including the smoke tests in checks.nix) and builds
+# the Docker image on pull requests. release.yml also calls it, so everything
+# that ships from main has passed the same checks first.
+on:
+  pull_request:
+  workflow_call:
+
+# A newer push to a pull request cancels its older run. When release.yml calls
+# this workflow, the group is unique to the calling run, so nothing is
+# cancelled or held back by another release run.
+concurrency:
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    # Required status check on main; keep the name.
+    name: Build image check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Run flake checks
+        run: nix flake check --print-build-logs
+
+      - name: Build Docker image
+        run: nix build .#docker --print-build-logs
