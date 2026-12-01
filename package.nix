@@ -1,5 +1,6 @@
 {
   buildNpmPackage,
+  callPackage,
   importNpmLock,
   node-pre-gyp,
 }:
@@ -7,9 +8,7 @@ let
   frontend = buildNpmPackage {
     name = "isopistekortti-frontend";
     src = ./frontend;
-    npmDeps = importNpmLock {
-      npmRoot = ./frontend;
-    };
+    npmDeps = callPackage ./frontend-npm-deps.nix { };
     npmConfigHook = importNpmLock.npmConfigHook;
 
     installPhase = ''
