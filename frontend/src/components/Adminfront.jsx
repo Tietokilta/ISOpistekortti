@@ -12,14 +12,11 @@
 //tarvitaanko listat usereista (ja taskusereista) ja taskeista
 //lisää tapa nähdä aiemmin hyväksytyt tehtävät
 
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect } from 'react'
 import { Logout } from "./Logout"
 import { AddTask } from "./AddTask.jsx"
 import { ResetPassword } from './ResetPassword.jsx'
 import adminService from "../services/admin.js"
-import taskService from "../services/tasks.js"
-import tasks from '../services/tasks.js'
-import admin from '../services/admin.js'
 
 
 
@@ -44,7 +41,7 @@ function EditableField({ name, user, setUsers, users, updatedParam, task, tasks,
 
             const result = await adminService.updateUser({ ...user, [updatedParam]: inputValue })
             if (result.status == 200) {
-                var filtered = users.filter(function (value) {
+                const filtered = users.filter(function (value) {
                     return value.id != user.id;
                 })
                 filtered.push({ ...user, [updatedParam]: inputValue })
@@ -58,7 +55,7 @@ function EditableField({ name, user, setUsers, users, updatedParam, task, tasks,
         if (task) {
             const result = await adminService.updateTask({ ...task, [updatedParam]: inputValue })
             if (result.status == 201) {
-                var filtered = tasks.filter(function (value) {
+                const filtered = tasks.filter(function (value) {
                     return value.id != task.id;
                 })
                 filtered.push({ ...task, [updatedParam]: inputValue })

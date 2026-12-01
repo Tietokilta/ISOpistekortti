@@ -12,7 +12,7 @@ export function ResetPassword({ id }) {
 
     const handleSavePassword = async () => {
         setError("")
-        const result = await adminService.resetPassword(id, newPassword)
+        await adminService.resetPassword(id, newPassword)
             .then(result => {
                 if (result.status === 200) {
                     setShowInput(false)

@@ -16,7 +16,7 @@ export function Logout({ setLogin }) {
 
   const handleSavePassword = async () => {
     setError("")
-    const result = await passwordService.changePassword(newPassword)
+    await passwordService.changePassword(newPassword)
       .then(result => {
         if (result.status === 200) {
           // assuming tasks are in result.data
