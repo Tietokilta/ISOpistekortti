@@ -1,7 +1,7 @@
-import React from 'react';
+import React from "react";
 import { useState } from "react";
-import logoutService from '../services/logout.js'
-import passwordService from '../services/password.js'
+import logoutService from "../services/logout.js";
+import passwordService from "../services/password.js";
 
 export function Logout({ setLogin }) {
   const [showInput, setShowInput] = useState(false);
@@ -9,46 +9,46 @@ export function Logout({ setLogin }) {
   const [error, setError] = useState("");
 
   const handleLogout = async () => {
-    await logoutService.logoutPost()
+    await logoutService.logoutPost();
     // console.log('User logged out');
     setLogin(true);
-  }
+  };
 
   const handleSavePassword = async () => {
-    setError("")
-    await passwordService.changePassword(newPassword)
-      .then(result => {
+    setError("");
+    await passwordService
+      .changePassword(newPassword)
+      .then((result) => {
         if (result.status === 200) {
           // assuming tasks are in result.data
-          setLogin(true)
+          setLogin(true);
           // console.log("success")
-        }
-        else if (result.status === 422) {
-          console.warn('Unexpected status:', result.status);
+        } else if (result.status === 422) {
+          console.warn("Unexpected status:", result.status);
         }
       })
-      .catch(error => {
+      .catch((error) => {
         //console.log(error.response.data.details)
-        setError(error.response.data.details)
+        setError(error.response.data.details);
       });
 
-    setShowInput(false)
-    setNewPassword("")
-  }
+    setShowInput(false);
+    setNewPassword("");
+  };
 
   return (
-    <div className="flex flex-col right-4 space-y-4">
+    <div className="right-4 flex flex-col space-y-4">
       <button
         onClick={handleLogout}
-        className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+        className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
       >
         Logout
       </button>
-      <div className="flex flex-col gap-2 w-64">
+      <div className="flex w-64 flex-col gap-2">
         {!showInput ? (
           <button
             onClick={() => setShowInput(true)}
-            className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+            className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600"
           >
             Change password
           </button>
@@ -59,21 +59,19 @@ export function Logout({ setLogin }) {
               placeholder="Enter new password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="bg-white rounded shadow-md border rounded px-3 py-2 w-full"
+              className="w-full rounded border bg-white px-3 py-2 shadow-md"
             />
-            {error && (
-              <p className="text-red-500 text-sm mt-1">{error}</p>
-            )}
+            {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
             <div className="flex gap-2">
               <button
                 onClick={handleSavePassword}
-                className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600"
+                className="rounded bg-green-500 px-4 py-2 text-white hover:bg-green-600"
               >
                 Save
               </button>
               <button
                 onClick={() => setShowInput(false)}
-                className="bg-gray-300 text-black px-4 py-2 rounded hover:bg-gray-400"
+                className="rounded bg-gray-300 px-4 py-2 text-black hover:bg-gray-400"
               >
                 Cancel
               </button>

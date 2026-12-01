@@ -1,6 +1,5 @@
-import { useState } from "react"
-import { StatusButton } from './StatusButton.jsx'
-
+import { useState } from "react";
+import { StatusButton } from "./StatusButton.jsx";
 
 export function Card({ task, tasks, setTasks }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,32 +8,27 @@ export function Card({ task, tasks, setTasks }) {
   //different buttons for different types of tasks
   return (
     <div
-      className={`p-6 rounded-2xl shadow-lg w-80 mb-4 ${task.status === "done" ? "bg-green-400" : "bg-white"
-        }`}
+      className={`mb-4 w-80 rounded-2xl p-6 shadow-lg ${
+        task.status === "done" ? "bg-green-400" : "bg-white"
+      }`}
     >
       <button
-        className="w-full text-left flex justify-between items-center font-bold text-gray-900 text-lg p-4 border-b"
+        className="flex w-full items-center justify-between border-b p-4 text-left text-lg font-bold text-gray-900"
         onClick={() => setIsOpen(!isOpen)}
       >
         {task.title}
-        <span className={`transform transition-transform ${isOpen ? "rotate-180" : "rotate-0"}`}>
+        <span
+          className={`transform transition-transform ${isOpen ? "rotate-180" : "rotate-0"}`}
+        >
           ▼
         </span>
       </button>
       {isOpen && (
         <div className="p-4 text-gray-600">
           {task.description}
-          <StatusButton
-            task={task}
-            tasks={tasks}
-            setTasks={setTasks}
-          />
-
+          <StatusButton task={task} tasks={tasks} setTasks={setTasks} />
         </div>
       )}
     </div>
   );
 }
-
-
-

@@ -1,9 +1,9 @@
-import axios from 'axios'
-const baseUrl = '/api/users/password'
+import axios from "axios";
+const baseUrl = "/api/users/password";
 
 const changePassword = async (newPassword) => {
-    const request = await axios.post(baseUrl, { password: newPassword })
-    return request
-}
+  const request = await axios.post(baseUrl, { password: newPassword });
+  return request;
+};
 
-export default { changePassword }
+export default { changePassword };
