@@ -13,9 +13,7 @@ in
   frontend-lint = pkgs.buildNpmPackage {
     name = "isopistekortti-frontend-lint";
     src = ./frontend;
-    npmDeps = pkgs.importNpmLock {
-      npmRoot = ./frontend;
-    };
+    npmDeps = pkgs.callPackage ./frontend-npm-deps.nix { };
     npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
     buildPhase = ''
