@@ -7,6 +7,31 @@ let
   isLinux = stdenv.hostPlatform.isLinux;
 in
 {
+  # Runs oxlint and the oxfmt check on the frontend with the versions from
+  # its package-lock.json. oxlint exits non-zero only on errors, so warnings
+  # are reported in the build log without failing.
+  frontend-lint = pkgs.buildNpmPackage {
+    name = "isopistekortti-frontend-lint";
+    src = ./frontend;
+    npmDeps = pkgs.importNpmLock {
+      npmRoot = ./frontend;
+    };
+    npmConfigHook = pkgs.importNpmLock.npmConfigHook;
+
+    buildPhase = ''
+      runHook preBuild
+      npm run lint
+      npm run format:check
+      runHook postBuild
+    '';
+
+    installPhase = ''
+      runHook preInstall
+      touch "$out"
+      runHook postInstall
+    '';
+  };
+
   smoke-test = pkgs.runCommand "isopistekortti-smoke-test"
     (
       {
