@@ -1,7 +1,8 @@
 name: Checks
-# Runs the flake checks (including the smoke tests in checks.nix) and builds
-# the Docker image on pull requests. release.yml also calls it, so everything
-# that ships from main has passed the same checks first.
+# Runs the flake checks (frontend lint and format, and the smoke tests in
+# checks.nix) and builds the Docker image on pull requests. release.yml also
+# calls it, so everything that ships from main has passed the same checks
+# first.
 on:
   pull_request:
   workflow_call:
