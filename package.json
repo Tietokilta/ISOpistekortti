@@ -1,1 +1,17 @@
-{}
+{
+  "name": "isopistekortti",
+  "private": true,
+  "packageManager": "pnpm@12.9.0",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.9.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^24.0.0",
+      "onFail": "error"
+    }
+  }
+}

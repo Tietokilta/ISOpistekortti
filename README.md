@@ -4,9 +4,9 @@
 The repo's `main` branch is protected and contributions should be made to
 other branches, preferably to feature branches, and PR'ed to `staging`.
 
-If a change adds or updates npm packages (i.e. `package-lock.json` is changed in `/backend`
-or `/frontend`), `package.nix` reads dependency hashes directly from `package-lock.json` via
-`importNpmLock`, so no manual hash update is needed.
+The backend and frontend are one [pnpm](https://pnpm.io) workspace with a single
+`pnpm-lock.yaml` at the repository root. If a change adds or updates packages, also update
+the pnpm dependency hash, as described below.
 
 To run the full-stack smoke tests locally with Nix (builds the package, boots ephemeral
 PostgreSQL, runs migrations, and exercises the API, static serving, and headless browser UI):
@@ -15,9 +15,42 @@ PostgreSQL, runs migrations, and exercises the API, static serving, and headless
 nix flake check
 ```
 
+### Updating the pnpm dependency hash
+The Nix build fetches the dependencies in `pnpm-lock.yaml` with `fetchPnpmDeps`, which
+needs their hash: `pnpmDeps.hash` in `package.nix`. When a change to `pnpm-lock.yaml` adds
+or updates packages, as Renovate's dependency PRs do, the hash changes, and
+`nix flake check` and the "Build image check" fail with a hash mismatch until it is
+updated. Nix's error reports the right value:
+
+```
+error: hash mismatch in fixed-output derivation '/nix/store/…-isopistekortti-pnpm-deps.drv':
+         specified: sha256-…
+            got:    sha256-…
+```
+
+Copy the `got:` value into `pnpmDeps.hash` and commit it to the same branch, for example
+on a Renovate PR. The CI log of the failed check has the same error, so this also works
+without Nix. To get it locally, run:
+
+```bash
+nix build .#isopistekortti.pnpmDeps
+```
+
+If that succeeds although `pnpm-lock.yaml` changed, your Nix store may already have the
+dependencies under the old hash, which hides a mismatch. Add `--rebuild` to fetch them
+again and compare.
+
+To keep these bumps to one a week, Renovate groups non-major npm updates into a single PR.
+A newer pnpm from nixpkgs (the weekly `flake.lock` maintenance) can also change the hash.
+
+The pnpm version is pinned in `package.json` (`packageManager` and `devEngines`) to the
+`pnpm_12` that nixpkgs ships, and Node to the major of nixpkgs' `nodejs`. Renovate does not
+bump either; update them by hand together with `flake.lock`.
+
 
 ## How to get the backend running for development
-Pre-requisites: [Node.js](https://nodejs.org/en/download) (tested on 18 and 22) and [Docker](https://docs.docker.com/get-started/get-docker/)
+Pre-requisites: [Node.js](https://nodejs.org/en/download) 24, [pnpm](https://pnpm.io/installation) (for example with `corepack enable pnpm`)
+and [Docker](https://docs.docker.com/get-started/get-docker/). `nix develop` provides Node.js and pnpm.
 
 ```bash
 # setup .env file
@@ -29,20 +62,20 @@ openssl rand -hex 32
 # navigate to backend directory
 cd backend
 
-# install dependencies
-npm install
+# install dependencies (for the whole workspace)
+pnpm install
 
 # start db
-npm run db:start
+pnpm run db:start
 
 # run dev server, database migrations will run automatically
-npm run dev
+pnpm run dev
 
 # seed database
-npm run db:seed
+pnpm run db:seed
 
 # if you wish to reset the database
-npm run db:reset
+pnpm run db:reset
 ```
 The backend should now be running on http://localhost:3000.
 
@@ -58,24 +91,24 @@ The argument after `-U` should match `DB_USER` in `.env`, and the argument after
 should match `DB_DATABASE` in `.env`.
 ```bash
 # make sure database is running, if not, run
-npm run db:start
+pnpm run db:start
 
 # start a psql session in db
 docker compose exec postgres psql -h localhost -U myusername -d isopistekortti
 ```
 
 ## How to get the frontend running for development
-Pre-requisites: [Node.js](https://nodejs.org/en/download) (tested on 18 and 22)  
+Pre-requisites: Node.js and pnpm, as for the [backend](#how-to-get-the-backend-running-for-development).  
 Setup .env file as shown in the [backend section](#how-to-get-the-backend-running-for-development), then:
 ```bash
 # navigate to frontend directory
 cd frontend
 
-# install dependencies
-npm install
+# install dependencies (for the whole workspace)
+pnpm install
 
 # run frontend server
-npm run dev
+pnpm run dev
 ```
 
 The site should now be running locally on http://localhost:5173

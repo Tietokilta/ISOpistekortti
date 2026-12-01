@@ -8,18 +8,15 @@ let
 in
 {
   # Runs oxlint and the oxfmt check on the frontend with the versions from
-  # its package-lock.json. oxlint exits non-zero only on errors, so warnings
-  # are reported in the build log without failing.
-  frontend-lint = pkgs.buildNpmPackage {
-    name = "isopistekortti-frontend-lint";
-    src = ./frontend;
-    npmDeps = pkgs.callPackage ./frontend-npm-deps.nix { };
-    npmConfigHook = pkgs.importNpmLock.npmConfigHook;
+  # pnpm-lock.yaml. oxlint exits non-zero only on errors, so warnings are
+  # reported in the build log without failing.
+  frontend-lint = isopistekortti.frontend.overrideAttrs {
+    pname = "isopistekortti-frontend-lint";
 
     buildPhase = ''
       runHook preBuild
-      npm run lint
-      npm run format:check
+      pnpm --filter frontend lint
+      pnpm --filter frontend format:check
       runHook postBuild
     '';
 

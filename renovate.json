@@ -87,6 +87,31 @@
       "groupName": "GitHub Actions"
     },
     {
+      "description": "Every pnpm-lock.yaml change needs a pnpmDeps hash bump in package.nix (see README.md), so batch non-major npm updates into one weekly PR",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "non-major dependencies"
+    },
+    {
+      "description": "The Nix build uses pnpm_12 from nixpkgs, and pnpm records its own version in pnpm-lock.yaml; bump packageManager and devEngines by hand to the version nixpkgs ships",
+      "matchPackageNames": [
+        "pnpm"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "devEngines.runtime is a floor that nixpkgs' nodejs must meet, and nixpkgs lags Node releases; bump it by hand with the nodejs in flake.lock",
+      "matchPackageNames": [
+        "node"
+      ],
+      "enabled": false
+    },
+    {
       "matchPackageNames": [
         "react",
         "react-dom",
@@ -120,5 +145,8 @@
       ],
       "groupName": "ESLint"
     }
+  ],
+  "postUpdateOptions": [
+    "pnpmDedupe"
   ]
 }
