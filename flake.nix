@@ -47,6 +47,7 @@
         pkgs.mkShellNoCC {
           packages = with pkgs; [
             nodejs
+            pnpm_12
           ];
         }
       );
