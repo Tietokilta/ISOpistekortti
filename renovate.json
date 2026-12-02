@@ -87,7 +87,7 @@
       "groupName": "GitHub Actions"
     },
     {
-      "description": "Every pnpm-lock.yaml change needs a pnpmDeps hash bump in package.nix (see README.md), so batch non-major npm updates into one weekly PR",
+      "description": "Each pnpm-lock.yaml change needs a pnpmDeps hash bump, so batch non-major updates",
       "matchManagers": [
         "npm"
       ],
@@ -98,14 +98,14 @@
       "groupName": "non-major dependencies"
     },
     {
-      "description": "The Nix build uses pnpm_12 from nixpkgs, and pnpm records its own version in pnpm-lock.yaml; bump packageManager and devEngines by hand to the version nixpkgs ships",
+      "description": "Must match the pnpm_12 in nixpkgs; bump by hand",
       "matchPackageNames": [
         "pnpm"
       ],
       "enabled": false
     },
     {
-      "description": "devEngines.runtime is a floor that nixpkgs' nodejs must meet, and nixpkgs lags Node releases; bump it by hand with the nodejs in flake.lock",
+      "description": "nixpkgs' nodejs must meet devEngines.runtime and lags Node releases; bump by hand",
       "matchPackageNames": [
         "node"
       ],
