@@ -7,9 +7,7 @@ let
   isLinux = stdenv.hostPlatform.isLinux;
 in
 {
-  # Runs oxlint and the oxfmt check on the frontend with the versions from
-  # pnpm-lock.yaml. oxlint exits non-zero only on errors, so warnings are
-  # reported in the build log without failing.
+  # oxlint fails only on errors; warnings just show in the build log.
   frontend-lint = isopistekortti.frontend.overrideAttrs {
     pname = "isopistekortti-frontend-lint";
 

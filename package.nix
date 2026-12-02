@@ -13,8 +13,8 @@ let
   fs = lib.fileset;
   pnpm = pnpm_12;
 
-  # The workspace manifests and lockfile. pnpm checks every workspace package
-  # against the lockfile, so each build needs all of them.
+  # pnpm checks every workspace package against the lockfile, so each build
+  # needs all the manifests.
   workspace = fs.unions [
     ./package.json
     ./pnpm-workspace.yaml
@@ -23,15 +23,9 @@ let
     ./frontend/package.json
   ];
 
-  # The dependencies of the whole workspace from pnpm-lock.yaml, shared by
-  # the backend, the frontend and the frontend-lint check. Update the hash
-  # whenever pnpm-lock.yaml changes; see "Updating the pnpm dependency hash"
-  # in README.md.
-  #
-  # By default the fetcher downloads the native packages of every platform,
-  # such as the oxlint, oxfmt, esbuild and rollup builds for Windows, FreeBSD,
-  # Android and musl. pnpm then only fetches those for the systems flake.nix
-  # builds on, the same set on every machine, so there is one hash.
+  # Update the hash whenever pnpm-lock.yaml changes (see README.md).
+  # supportedArchitectures pins the native packages fetched to the systems
+  # flake.nix builds on, so every machine gets the same hash.
   pnpmDeps = fetchPnpmDeps {
     pname = "isopistekortti";
     inherit pnpm;
@@ -102,9 +96,8 @@ stdenv.mkDerivation {
   ];
 
   # bcrypt's install script downloads a prebuilt binary, which the sandbox
-  # cannot do, so build it from source against this nodejs's headers. The
-  # built module is copied to lib/binding; the build directory is removed
-  # because it refers to python3 and node-gyp, which would end up in the image.
+  # blocks. build-tmp-* refers to python3 and node-gyp, which would otherwise
+  # end up in the image.
   buildPhase = ''
     runHook preBuild
     export npm_config_nodedir=${nodejs}

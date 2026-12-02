@@ -16,11 +16,8 @@ nix flake check
 ```
 
 ### Updating the pnpm dependency hash
-The Nix build fetches the dependencies in `pnpm-lock.yaml` with `fetchPnpmDeps`, which
-needs their hash: `pnpmDeps.hash` in `package.nix`. When a change to `pnpm-lock.yaml` adds
-or updates packages, as Renovate's dependency PRs do, the hash changes, and
-`nix flake check` and the "Build image check" fail with a hash mismatch until it is
-updated. Nix's error reports the right value:
+When `pnpm-lock.yaml` changes, `pnpmDeps.hash` in `package.nix` must be updated, or
+`nix flake check` and the "Build image check" fail with a hash mismatch:
 
 ```
 error: hash mismatch in fixed-output derivation '/nix/store/…-isopistekortti-pnpm-deps.drv':
@@ -28,24 +25,11 @@ error: hash mismatch in fixed-output derivation '/nix/store/…-isopistekortti-p
             got:    sha256-…
 ```
 
-Copy the `got:` value into `pnpmDeps.hash` and commit it to the same branch, for example
-on a Renovate PR. The CI log of the failed check has the same error, so this also works
-without Nix. To get it locally, run:
+Copy the `got:` value into `pnpmDeps.hash`. The failed CI log shows the same error; locally,
+run `nix build .#isopistekortti.pnpmDeps --rebuild`.
 
-```bash
-nix build .#isopistekortti.pnpmDeps
-```
-
-If that succeeds although `pnpm-lock.yaml` changed, your Nix store may already have the
-dependencies under the old hash, which hides a mismatch. Add `--rebuild` to fetch them
-again and compare.
-
-To keep these bumps to one a week, Renovate groups non-major npm updates into a single PR.
-A newer pnpm from nixpkgs (the weekly `flake.lock` maintenance) can also change the hash.
-
-The pnpm version is pinned in `package.json` (`packageManager` and `devEngines`) to the
-`pnpm_12` that nixpkgs ships, and Node to the major of nixpkgs' `nodejs`. Renovate does not
-bump either; update them by hand together with `flake.lock`.
+pnpm and Node are pinned in `package.json` to the versions nixpkgs ships. Renovate does not
+bump them; update them by hand together with `flake.lock`.
 
 
 ## How to get the backend running for development

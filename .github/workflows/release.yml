@@ -1,15 +1,10 @@
 name: Release
-# Everything that ships from main: run checks.yml, then build and push the
-# Docker image and deploy it to Azure.
 on:
   push:
     branches:
       - main
 
-# Runs queue instead of cancelling each other, so a newer push never stops a
-# push or deploy halfway. GitHub keeps at most one pending run per group: when
-# a third push arrives while one run is in progress and another is waiting,
-# the waiting run is replaced by the newer one, which ships its commits too.
+# Queue instead of cancelling, so a push or deploy never stops halfway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
@@ -36,7 +31,6 @@ jobs:
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
 
-      # Rebuilt from the same commit and flake.lock as the checks job.
       - name: Build Docker image
         run: cp "$(nix build .#docker --no-link --print-out-paths --print-build-logs)" image.tar.gz
 
@@ -52,7 +46,6 @@ jobs:
     name: Deploy to Azure
     needs: docker-push
     runs-on: ubuntu-latest
-    # One deploy to the app at a time, never cancelled halfway.
     concurrency:
       group: deploy-tik-isopistekortti-prod
       cancel-in-progress: false
@@ -72,5 +65,3 @@ jobs:
         with:
           app-name: tik-isopistekortti-prod
           images: ${{ env.image }}:sha-${{ github.sha }}
-      # No post-deploy wait: the app exposes no health or version endpoint
-      # that reports the commit it serves.
